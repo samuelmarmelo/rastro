@@ -426,7 +426,36 @@ function rastro_relatorio_itens_reembolsados( $pedido, int $reembolsado ): int {
 }
 
 /**
+ * Descontos lançados como taxa negativa, em centavos (positivo): soma do
+ * valor absoluto das linhas `fee` com total menor que zero (desconto
+ * progressivo no carrinho, desconto do Pix etc.). Taxa positiva (embalagem,
+ * juros) não entra. O WooCommerce não põe essas linhas em
+ * `get_discount_total()`, então sem esta soma a líquida ficava sem o desconto.
+ *
+ * @param object $pedido WC_Order.
+ * @return int
+ */
+function rastro_relatorio_desconto_em_taxas( $pedido ): int {
+	if ( ! method_exists( $pedido, 'get_items' ) ) {
+		return 0;
+	}
+	$soma = 0;
+	foreach ( (array) $pedido->get_items( 'fee' ) as $item ) {
+		if ( is_object( $item ) && method_exists( $item, 'get_total' ) ) {
+			$valor = rastro_relatorio_centavos( $item->get_total() );
+			if ( $valor < 0 ) {
+				$soma += -$valor;
+			}
+		}
+	}
+
+	return $soma;
+}
+
+/**
  * Valores de um pedido do WooCommerce (bruta, líquida, total) em centavos.
+ * O desconto da líquida soma o desconto de cupom (`get_discount_total()`) e
+ * o lançado como taxa negativa.
  *
  * @param object $pedido WC_Order.
  * @return array{bruta:int,liquida:int,total:int}
@@ -445,7 +474,7 @@ function rastro_relatorio_valores( $pedido ): array {
 	return rastro_relatorio_formulas(
 		array(
 			'itens'              => $itens,
-			'desconto'           => method_exists( $pedido, 'get_discount_total' ) ? rastro_relatorio_centavos( $pedido->get_discount_total() ) : 0,
+			'desconto'           => ( method_exists( $pedido, 'get_discount_total' ) ? rastro_relatorio_centavos( $pedido->get_discount_total() ) : 0 ) + rastro_relatorio_desconto_em_taxas( $pedido ),
 			'itens_reembolsados' => rastro_relatorio_itens_reembolsados( $pedido, $reembolsado ),
 			'reembolsado'        => $reembolsado,
 			'total'              => method_exists( $pedido, 'get_total' ) ? rastro_relatorio_centavos( $pedido->get_total() ) : 0,

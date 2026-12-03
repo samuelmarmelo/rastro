@@ -523,7 +523,8 @@ Tela Rastro → **Relatórios** (`manage_woocommerce`), no formato pedido:
 
 Definições (por pedido, na moeda da loja, valor negativo vira zero):
 **Venda bruta** = soma do subtotal dos itens, sem imposto e antes de
-desconto; **Venda líquida** = bruta menos desconto menos os itens
+desconto; **Venda líquida** = bruta menos desconto (cupom mais as linhas de
+taxa negativas, revisão de 2026-12-03) menos os itens
 reembolsados (total sem imposto das linhas de produto dos reembolsos;
 reembolso de frete, de taxa ou só de valor fica fora); **Venda total** =
 total do pedido (com frete e impostos) menos reembolsado. A bruta e a total
