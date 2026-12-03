@@ -171,6 +171,8 @@
       datas: raiz.querySelector('.rastro-rel-datas'),
       csv: raiz.querySelector('.rastro-rel-csv'),
       xlsx: raiz.querySelector('.rastro-rel-xlsx'),
+      pedidosCsv: raiz.querySelector('.rastro-rel-pedidos-csv'),
+      pedidosXlsx: raiz.querySelector('.rastro-rel-pedidos-xlsx'),
       campoPeriodo: raiz.querySelector('[name="periodo"]'),
       campoDe: raiz.querySelector('[name="de"]'),
       campoAte: raiz.querySelector('[name="ate"]'),
@@ -618,6 +620,16 @@
         Object.keys(p).forEach(function (k) { xlsx[k] = p[k]; });
         el.xlsx.setAttribute('href', config.csv + (config.csv.indexOf('?') >= 0 ? '&' : '?') + codificar(xlsx));
       }
+      // Pedidos detalhados: mesmos filtros, ação e nonce próprios.
+      var pedidos = config.pedidos || {};
+      [[el.pedidosCsv, pedidos.csvAcao, pedidos.csvNonce], [el.pedidosXlsx, pedidos.xlsxAcao, pedidos.xlsxNonce]].forEach(function (item) {
+        if (!item[0] || !config.csv || !item[1]) {
+          return;
+        }
+        var q = { action: item[1], _wpnonce: item[2] };
+        Object.keys(p).forEach(function (k) { q[k] = p[k]; });
+        item[0].setAttribute('href', config.csv + (config.csv.indexOf('?') >= 0 ? '&' : '?') + codificar(q));
+      });
       var links = raiz.querySelectorAll('[data-dimensao]');
       for (var i = 0; i < links.length; i++) {
         var atual = links[i].getAttribute('data-dimensao') === estado.dados.filtros.dimensao;

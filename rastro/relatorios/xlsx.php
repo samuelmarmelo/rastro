@@ -34,6 +34,8 @@ const RASTRO_XLSX_ESTILOS = array(
 	'moeda_negrito'  => 3,
 	'inteiro'        => 4,
 	'inteiro_negrito' => 5,
+	'data'           => 6,
+	'data_negrito'   => 7,
 );
 
 /**
@@ -76,9 +78,10 @@ function rastro_xlsx_coluna( int $indice ): string {
  * Uma célula em XML.
  *
  * Aceita texto/número simples (texto) ou array
- * `array( 'valor' => ..., 'tipo' => 'texto'|'moeda'|'inteiro', 'negrito' => bool )`.
- * Moeda e inteiro só viram número quando o valor é numérico; senão viram
- * texto.
+ * `array( 'valor' => ..., 'tipo' => 'texto'|'moeda'|'inteiro'|'data', 'negrito' => bool )`.
+ * Moeda, inteiro e data só viram número quando o valor é numérico; senão
+ * viram texto. Data é o número de série do Excel (dias desde 1899-12-30, hora
+ * como fração), mostrado como "AAAA-MM-DD HH:MM".
  *
  * @param mixed  $celula     Célula.
  * @param string $referencia Referência ("B3").
@@ -87,12 +90,18 @@ function rastro_xlsx_coluna( int $indice ): string {
 function rastro_xlsx_celula( $celula, string $referencia ): string {
 	$dados   = is_array( $celula ) ? $celula : array( 'valor' => $celula );
 	$valor   = $dados['valor'] ?? '';
-	$tipo    = isset( $dados['tipo'] ) && in_array( $dados['tipo'], array( 'texto', 'moeda', 'inteiro' ), true ) ? $dados['tipo'] : 'texto';
+	$tipo    = isset( $dados['tipo'] ) && in_array( $dados['tipo'], array( 'texto', 'moeda', 'inteiro', 'data' ), true ) ? $dados['tipo'] : 'texto';
 	$negrito = ! empty( $dados['negrito'] );
 
 	if ( 'texto' !== $tipo && is_numeric( $valor ) && is_finite( (float) $valor ) ) {
 		$estilo = RASTRO_XLSX_ESTILOS[ $tipo . ( $negrito ? '_negrito' : '' ) ];
-		$numero = 'inteiro' === $tipo ? (string) (int) $valor : rtrim( rtrim( sprintf( '%.2F', (float) $valor ), '0' ), '.' );
+		if ( 'inteiro' === $tipo ) {
+			$numero = (string) (int) $valor;
+		} elseif ( 'data' === $tipo ) {
+			$numero = rtrim( rtrim( sprintf( '%.8F', (float) $valor ), '0' ), '.' );
+		} else {
+			$numero = rtrim( rtrim( sprintf( '%.2F', (float) $valor ), '0' ), '.' );
+		}
 
 		return '<c r="' . $referencia . '" s="' . $estilo . '"><v>' . ( '' === $numero || '-' === $numero ? '0' : $numero ) . '</v></c>';
 	}
@@ -139,26 +148,28 @@ function rastro_xlsx_folha( array $linhas, array $larguras = array() ): string {
 }
 
 /**
- * XML dos estilos: fonte normal e negrito, moeda "R$ 1.234,56" e inteiro com
- * milhar (o separador segue o Excel de quem abre).
+ * XML dos estilos: fonte normal e negrito, moeda "R$ 1.234,56", inteiro com
+ * milhar (o separador segue o Excel de quem abre) e data "AAAA-MM-DD HH:MM".
  *
  * @return string
  */
 function rastro_xlsx_estilos(): string {
 	return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
 		. '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-		. '<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;R$&quot;\ #,##0.00"/></numFmts>'
+		. '<numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;R$&quot;\ #,##0.00"/><numFmt numFmtId="165" formatCode="yyyy\-mm\-dd\ hh:mm"/></numFmts>'
 		. '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
 		. '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
 		. '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
 		. '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-		. '<cellXfs count="6">'
+		. '<cellXfs count="8">'
 		. '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
 		. '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
 		. '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
 		. '<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'
 		. '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
 		. '<xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'
+		. '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+		. '<xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'
 		. '</cellXfs>'
 		. '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
 		. '</styleSheet>';

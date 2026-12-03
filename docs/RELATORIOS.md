@@ -10,6 +10,7 @@ fórmulas da seção 13.2, com a líquida revista). Base: `docs/BASE.md`.
 |---|---|
 | `relatorios/dados.php` | listas fechadas, períodos, fórmulas, origem do pedido, agregação, leitura em páginas, cache |
 | `relatorios/relatorios.php` | aba "Relatórios", tela, AJAX `rastro_relatorio`, CSV `rastro_relatorio_csv` |
+| `relatorios/pedidos.php` | pedidos detalhados, um por linha, em CSV e Excel (2026-12-03) |
 | `assets/js/relatorios.js` | totais, gráfico SVG, legenda, teclado, tabela equivalente, tabela ordenável, paginação, troca por AJAX |
 | `assets/css/relatorios.css` | visual nativo do WordPress, sem recurso externo |
 
@@ -215,6 +216,55 @@ as entradas antigas expiram sozinhas.
   XML não aceita são retirados.
 - Nenhuma rota `nopriv`.
 
+## Pedidos detalhados (2026-12-03)
+
+Pedido original: a loja quer baixar os pedidos do período no mesmo nível de
+detalhe da planilha que já usava ("Relatorio Pedidos jan.25"), uma linha por
+pedido. Na tela, abaixo dos filtros: "Pedidos detalhados (um por linha):"
+com "Baixar Excel" e "Baixar CSV" (`relatorios/pedidos.php`).
+
+- Mesmos filtros do relatório por dimensão: período, status contados
+  (`status_relatorio`) e atribuição (a origem da visita sai no modelo
+  escolhido). A dimensão não muda nada aqui.
+- Downloads: `admin_post_rastro_relatorio_pedidos_csv` e
+  `admin_post_rastro_relatorio_pedidos_xlsx` (e os `wp_ajax_` de mesmo
+  nome), `manage_woocommerce` e `check_admin_referer` com o nonce de cada
+  ação. Nenhuma rota `nopriv`. Nome: `pedidos-<inicio>-a-<fim>-<modelo>.csv`
+  (um dia só: `pedidos-<dia>-<modelo>.csv`), ou `.xlsx`.
+- Colunas, nesta ordem. As 18 primeiras são as da planilha da loja: Nº
+  pedido, Status (nome da loja, inclusive status próprio), Nome cliente
+  (cobrança; sem ele, entrega; sem os dois, empresa), Data do pedido, Data de
+  pagamento, Endereço (entrega, ou cobrança sem entrega: rua, número de
+  `_shipping_number`/`_billing_number` e complemento), Cidade, Estado, Método
+  de envio, Método de pagamento, Nome cupom, Valor de desconto
+  (`get_discount_total()`, cupons), Valor itens comprados (soma dos
+  subtotais), Valor de envio, Valor total pago, Nome do item, Quantidade,
+  Quantidade em estoque (hoje). Depois: Total de itens, SKU, Taxas e
+  descontos no carrinho (nomes das taxas, como "Desconto Black Week (20%)"),
+  Valor das taxas e descontos no carrinho (taxa negativa sai negativa),
+  Imposto, Valor reembolsado, Data de conclusão, E-mail, Telefone, CPF/CNPJ
+  (`_billing_cpf`, senão `_billing_cnpj`), Bairro
+  (`_shipping_neighborhood`/`_billing_neighborhood`), CEP, Observação do
+  cliente e as 7 dimensões da origem (Fonte de tráfego, Página de entrada,
+  `utm_*`).
+- Itens: uma célula por campo, na ordem do pedido, separados por ` | `; nome,
+  quantidade, SKU e estoque ficam alinhados pela posição. Uma barra vertical
+  no nome do produto vira `/`. Estoque é o de hoje, e só de produto com
+  estoque controlado (os outros ficam vazios na posição).
+- CSV: mesmas regras do CSV por dimensão (BOM, `;`, vírgula decimal,
+  apóstrofo antes de `=`, `+`, `-`, `@`), data `AAAA-MM-DD HH:MM` no fuso
+  do site. Excel: moeda e inteiro como número, data como data do Excel
+  (formato `yyyy-mm-dd hh:mm`, estilo novo em `relatorios/xlsx.php`),
+  cabeçalho fixo e em negrito.
+- Dado de cliente: só sai no arquivo baixado. Nada vai para cache
+  (transient), para o AJAX ou para log. O filtro
+  `rastro_relatorio_pedidos_colunas` tira, reordena ou renomeia colunas (por
+  exemplo, tirar `documento`); chave fora da lista e troca de tipo são
+  ignoradas.
+- Leitura: páginas de 200 com `rastro_relatorio_consulta()` e
+  `rastro_relatorio_carregar_pedidos()`, o mesmo limite de páginas
+  (`rastro_relatorio_max_paginas`) e `wp_cache_flush_runtime()` por página.
+
 ## Arquivos da tela
 
 `admin_enqueue_scripts` prioridade 20, só na tela do Rastro
@@ -233,6 +283,9 @@ loja quiser os mesmos números do PixelYourSite na troca, conferir que
 
 ## Não conferido
 
+- Pedidos detalhados numa loja real (Playground com pedidos de teste e com
+  os campos brasileiros de número, bairro e CPF): só o teste sem WordPress
+  rodou.
 - Comportamento numa loja de verdade (só o código do WooCommerce foi lido;
   falta o Playground com pedidos de teste, HPOS ligado e desligado, como pede
   a seção 12).
@@ -253,6 +306,8 @@ loja quiser os mesmos números do PixelYourSite na troca, conferir que
 php -l rastro/relatorios/dados.php
 php -l rastro/relatorios/relatorios.php
 php tests/php/rastro-relatorios.test.php
+php -l rastro/relatorios/pedidos.php
+php tests/php/rastro-relatorio-pedidos.test.php
 node --check rastro/assets/js/relatorios.js
 node tests/validate-rastro-relatorios-contract.js
 ```

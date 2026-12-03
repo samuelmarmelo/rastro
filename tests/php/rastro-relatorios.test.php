@@ -735,7 +735,7 @@ confere( 'tela: sem script impresso', false === strpos( $html, '<script' ), true
 $inline = $GLOBALS['rastro_teste']['scripts']['rastro-relatorios']['inline'] ?? array();
 confere( 'tela: configuração antes do script', array( count( $inline ), $inline[0][0] ?? '', 0 === strpos( $inline[0][1] ?? '', 'window.rastroRelatorio={' ) ), array( 1, 'before', true ) );
 $config_js = json_decode( substr( $inline[0][1], strlen( 'window.rastroRelatorio=' ), -1 ), true );
-confere( 'tela: configuração em JSON', array_keys( $config_js ), array( 'ajax', 'acao', 'nonce', 'csv', 'csvNonce', 'csvAcao', 'xlsxNonce', 'xlsxAcao', 'inicial', 'dimensoes', 'idioma', 'textos' ) );
+confere( 'tela: configuração em JSON', array_keys( $config_js ), array( 'ajax', 'acao', 'nonce', 'csv', 'csvNonce', 'csvAcao', 'xlsxNonce', 'xlsxAcao', 'pedidos', 'inicial', 'dimensoes', 'idioma', 'textos' ) );
 confere( 'tela: JSON sem fechar a tag', false === strpos( $inline[0][1], '<' ), true );
 confere( 'tela: idioma', $config_js['idioma'], 'pt-BR' );
 

@@ -5,6 +5,10 @@ Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+### Adicionado
+
+- Relatórios: pedidos detalhados, um por linha, em Excel e CSV (aba Relatórios, "Pedidos detalhados"), no nível da planilha de pedidos da loja: número, status, cliente, datas de pedido, pagamento e conclusão, endereço com número e bairro, envio, pagamento, cupom, desconto, taxas e descontos no carrinho, frete, imposto, total, reembolso, itens com quantidade, SKU e estoque, e-mail, telefone, CPF/CNPJ, observação e a origem da visita. Filtro `rastro_relatorio_pedidos_colunas` para tirar colunas.
+
 ## [1.1.0] - 2026-11-16
 
 ### Adicionado

@@ -19,6 +19,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/xlsx.php';
+require_once __DIR__ . '/pedidos.php';
 
 /** Chave da aba. */
 const RASTRO_RELATORIO_ABA = 'relatorios';
@@ -593,6 +594,12 @@ function rastro_relatorios_config_js( array $filtros, array $inicial ): array {
 		'csvAcao'   => RASTRO_RELATORIO_ACAO_CSV,
 		'xlsxNonce' => wp_create_nonce( RASTRO_RELATORIO_ACAO_XLSX ),
 		'xlsxAcao'  => RASTRO_RELATORIO_ACAO_XLSX,
+		'pedidos'   => array(
+			'csvAcao'   => RASTRO_RELATORIO_ACAO_PEDIDOS_CSV,
+			'csvNonce'  => wp_create_nonce( RASTRO_RELATORIO_ACAO_PEDIDOS_CSV ),
+			'xlsxAcao'  => RASTRO_RELATORIO_ACAO_PEDIDOS_XLSX,
+			'xlsxNonce' => wp_create_nonce( RASTRO_RELATORIO_ACAO_PEDIDOS_XLSX ),
+		),
 		'inicial'   => $inicial,
 		'dimensoes' => rastro_relatorio_dimensoes(),
 		'idioma'    => str_replace( '_', '-', function_exists( 'get_locale' ) ? (string) get_locale() : 'pt-BR' ),
@@ -698,6 +705,10 @@ function rastro_relatorios_tela( string $aba = RASTRO_RELATORIO_ABA ): void {
 	echo '<p class="rastro-rel-campo rastro-rel-acoes"><button type="submit" class="button">' . esc_html__( 'Aplicar', 'rastro' ) . '</button> ';
 	echo '<a class="button rastro-rel-xlsx" href="' . esc_url( rastro_relatorio_xlsx_url( $filtros ) ) . '">' . esc_html__( 'Baixar Excel', 'rastro' ) . '</a> ';
 	echo '<a class="button rastro-rel-csv" href="' . esc_url( rastro_relatorio_csv_url( $filtros ) ) . '">' . esc_html__( 'Baixar CSV', 'rastro' ) . '</a></p>';
+	// Pedidos um a um, com dado de cliente (relatorios/pedidos.php).
+	echo '<p class="rastro-rel-campo rastro-rel-acoes"><span>' . esc_html__( 'Pedidos detalhados (um por linha):', 'rastro' ) . '</span> ';
+	echo '<a class="button rastro-rel-pedidos-xlsx" href="' . esc_url( rastro_relatorio_pedidos_url( $filtros, 'xlsx' ) ) . '">' . esc_html__( 'Baixar Excel', 'rastro' ) . '</a> ';
+	echo '<a class="button rastro-rel-pedidos-csv" href="' . esc_url( rastro_relatorio_pedidos_url( $filtros, 'csv' ) ) . '">' . esc_html__( 'Baixar CSV', 'rastro' ) . '</a></p>';
 	echo '</form>';
 
 	echo '<p class="rastro-rel-periodo-texto" data-rastro-rel="periodo"></p>';
