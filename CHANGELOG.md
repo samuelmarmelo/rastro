@@ -5,6 +5,10 @@ Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+### Corrigido
+
+- Relatórios: a venda líquida passa a tirar também os descontos lançados como taxa negativa no pedido (desconto progressivo no carrinho, desconto do Pix). Antes só `get_discount_total()` (cupons) entrava, e a líquida desses pedidos aparecia sem o desconto. Taxa positiva não muda nada.
+
 ## [1.1.0] - 2026-11-16
 
 ### Adicionado

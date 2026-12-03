@@ -64,7 +64,9 @@ carregador mudou.
 
 - **Venda bruta**: soma de `get_subtotal()` dos itens `line_item` (sem
   imposto, antes do desconto), cada um convertido para centavos.
-- **Venda líquida**: bruta menos `get_discount_total()` menos os **itens
+- **Venda líquida**: bruta menos o desconto (`get_discount_total()` mais o
+  valor absoluto das linhas `fee` negativas, revisão de 2026-12-03: desconto
+  progressivo no carrinho, desconto do Pix) menos os **itens
   reembolsados**: soma de `get_total()` (sem imposto, valor absoluto) das
   linhas `line_item` de cada reembolso de `get_refunds()`, lidos só quando
   `get_total_refunded()` é maior que zero. Reembolso de frete, de taxa ou só

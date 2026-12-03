@@ -162,8 +162,10 @@ class Rastro_Teste_Pedido { // phpcs:ignore
 	public function get_id() { return $this->id; }
 	public function get_type() { return 'shop_order'; }
 	public function get_status() { return $this->status; }
+	/** Linhas de taxa (`fee`): totais, negativos quando são desconto. */
+	public $taxas = array();
 	public function get_items( $tipo = 'line_item' ) {
-		return array_map( function ( $s ) { return new Rastro_Teste_Item( $s ); }, $this->itens );
+		return array_map( function ( $s ) { return new Rastro_Teste_Item( $s ); }, 'fee' === $tipo ? $this->taxas : $this->itens );
 	}
 	public function get_discount_total( $contexto = 'view' ) { return $this->desconto; }
 	public function get_total( $contexto = 'view' ) { return $this->total; }
@@ -297,7 +299,25 @@ $casos = array(
 		array( 'itens' => array(), 'total' => 0 ),
 		array( 'bruta' => 0, 'liquida' => 0, 'total' => 0 ),
 	),
+	'desconto em taxa negativa (desconto progressivo de 30%)' => array(
+		array( 'itens' => array( 600.00 ), 'taxas' => array( -180.00 ), 'total' => '440.00' ),
+		array( 'bruta' => 60000, 'liquida' => 42000, 'total' => 44000 ),
+	),
+	'taxa positiva não é desconto' => array(
+		array( 'itens' => array( 100.00 ), 'taxas' => array( 5.00 ), 'total' => 105.00 ),
+		array( 'bruta' => 10000, 'liquida' => 10000, 'total' => 10500 ),
+	),
+	'cupom e taxa negativa somam' => array(
+		array( 'itens' => array( 200.00 ), 'desconto' => 10.00, 'taxas' => array( -19.00, '3.50' ), 'total' => 174.50 ),
+		array( 'bruta' => 20000, 'liquida' => 17100, 'total' => 17450 ),
+	),
+	'taxa negativa maior que a bruta' => array(
+		array( 'itens' => array( 10.00 ), 'taxas' => array( -15.00 ), 'total' => 0 ),
+		array( 'bruta' => 1000, 'liquida' => 0, 'total' => 0 ),
+	),
 );
+confere( 'taxas: só as negativas, pelo valor', rastro_relatorio_desconto_em_taxas( new Rastro_Teste_Pedido( array( 'taxas' => array( -1.5, 2, '-0.25' ) ) ) ), 175 );
+confere( 'taxas: objeto sem get_items', rastro_relatorio_desconto_em_taxas( new stdClass() ), 0 );
 foreach ( $casos as $nome => $caso ) {
 	confere( 'fórmulas: ' . $nome, rastro_relatorio_valores( new Rastro_Teste_Pedido( $caso[0] ) ), $caso[1] );
 }
