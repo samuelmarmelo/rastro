@@ -34,6 +34,8 @@ const arquivos = [
   R + 'assets/css/relatorios.css',
   'tests/validate-rastro-relatorios-contract.js',
   'tests/php/rastro-relatorios.test.php',
+  R + 'relatorios/pedidos.php',
+  'tests/php/rastro-relatorio-pedidos.test.php',
   'docs/RELATORIOS.md',
 ];
 for (const arquivo of arquivos) {
@@ -553,20 +555,22 @@ async function esperar() {
 
   // 7. Manual.
   const manual = ler('docs/RELATORIOS.md');
-  for (const trecho of ['rastro_relatorio_dados', 'rastro_relatorio_agregar', 'rastro_pedido_origem', '(sem dados)', 'status_relatorio', 'wc_get_orders', 'date_created', 'paginate', 'Outras', 'Não conferido', 'tests/php/rastro-relatorios.test.php']) {
+  for (const trecho of ['rastro_relatorio_dados', 'rastro_relatorio_agregar', 'rastro_pedido_origem', '(sem dados)', 'status_relatorio', 'wc_get_orders', 'date_created', 'paginate', 'Outras', 'Não conferido', 'tests/php/rastro-relatorios.test.php', 'rastro_relatorio_pedidos_colunas', 'tests/php/rastro-relatorio-pedidos.test.php']) {
     tem(manual, trecho, `RELATORIOS.md cita ${trecho}`);
   }
 
   // 8. php -l e teste PHP.
   const php = spawnSync('php', ['-v'], { encoding: 'utf8' });
   if (php.status === 0) {
-    for (const arquivo of [R + 'relatorios/dados.php', R + 'relatorios/relatorios.php', 'tests/php/rastro-relatorios.test.php']) {
+    for (const arquivo of [R + 'relatorios/dados.php', R + 'relatorios/relatorios.php', R + 'relatorios/pedidos.php', R + 'relatorios/xlsx.php', 'tests/php/rastro-relatorios.test.php', 'tests/php/rastro-relatorio-pedidos.test.php']) {
       const l = spawnSync('php', ['-l', path.join(root, arquivo)], { encoding: 'utf8' });
       assert.equal(l.status, 0, `php -l ${arquivo}:\n${l.stdout}${l.stderr}`);
     }
-    const r = spawnSync('php', [path.join(root, 'tests/php/rastro-relatorios.test.php')], { encoding: 'utf8' });
-    assert.equal(r.status, 0, `tests/php/rastro-relatorios.test.php falhou:\n${r.stderr}${r.stdout}`);
-    process.stdout.write(r.stdout);
+    for (const teste of ['tests/php/rastro-relatorios.test.php', 'tests/php/rastro-relatorio-pedidos.test.php']) {
+      const r = spawnSync('php', [path.join(root, teste)], { encoding: 'utf8' });
+      assert.equal(r.status, 0, `${teste} falhou:\n${r.stderr}${r.stdout}`);
+      process.stdout.write(r.stdout);
+    }
   } else {
     console.log('php não encontrado no PATH: php -l e tests/php/rastro-relatorios.test.php pulados.');
   }
