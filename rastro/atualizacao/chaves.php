@@ -23,8 +23,9 @@ if ( ! function_exists( 'rastro_atualizador_chaves' ) ) {
 	 */
 	function rastro_atualizador_chaves(): array {
 		return array(
-			// Chave 1, criada em 2026-11-16.
-			'2080d27bb53e55b39a8fdff5a6dd0980c23ab6b6db5f70679a09e4cb1b997bc7',
+			// Chave 2, criada em 2026-12-04. A chave 1 (2026-11-16) saiu da
+			// lista: ficava num computador que não existe mais.
+			'b0d79930661b464f4c0629a7220d4b49509112ac67cca2c73fd5b8450cc41dd9',
 		);
 	}
 }
