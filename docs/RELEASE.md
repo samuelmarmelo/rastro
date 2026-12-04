@@ -54,6 +54,11 @@ uma versão não serve para outra.
   chave da lista numa versão nova assinada com uma chave que continua
   confiável. Se não houver nenhuma, os sites precisam receber o zip novo à
   mão (Plugins, Adicionar, Enviar plugin).
+- Chave perdida: gerar outra (`node tools/chave.mjs gerar`), pôr a pública
+  no lugar da perdida em `chaves.php` e publicar. Os sites que só confiam
+  na perdida recusam essa versão: ela vai uma vez à mão para cada site.
+  Foi o caso da 1.2.0 (chave 1 perdida com o computador, chave 2 criada em
+  2026-12-04).
 
 ## 4. Como publicar
 
