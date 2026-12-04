@@ -5,9 +5,15 @@ Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não publicado]
 
+## [1.2.0] - 2026-12-04
+
 ### Adicionado
 
 - Relatórios: pedidos detalhados, um por linha, em Excel e CSV (aba Relatórios, "Pedidos detalhados"), no nível da planilha de pedidos da loja: número, status, cliente, datas de pedido, pagamento e conclusão, endereço com número e bairro, envio, pagamento, cupom, desconto, taxas e descontos no carrinho, frete, imposto, total, reembolso, itens com quantidade, SKU e estoque, e-mail, telefone, CPF/CNPJ, observação e a origem da visita. Filtro `rastro_relatorio_pedidos_colunas` para tirar colunas.
+
+### Segurança
+
+- Chave de assinatura das atualizações trocada (chave 2, 2026-12-04). A chave 1 ficava num computador que não existe mais e saiu da lista. Sites com 1.0.0 ou 1.1.0 não aceitam versão assinada pela chave nova: instale esta versão uma vez à mão (Plugins, Adicionar novo, Enviar plugin); as seguintes chegam sozinhas.
 
 ## [1.1.0] - 2026-11-16
 
