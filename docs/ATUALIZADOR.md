@@ -32,7 +32,8 @@ chamar o filtro `update_plugins_github.com` para este plugin.
    e dentro do limite (zip até 5 MB; `.sha256` e `.sig` até 1 KB). O
    WordPress compara com a versão instalada e mostra a atualização.
 2. **Download** (`upgrader_pre_download`, só para o pacote com a marca
-   `#rastro-assinado`): apaga qualquer conferência anterior, lê a versão de
+   `rastro-assinado:`, que deixa o endereço inútil para o WordPress sem este
+   módulo carregado): apaga qualquer conferência anterior, lê a versão de
    novo (vale a leitura boa dos últimos 10 min; se mudou desde a oferta, para),
    recusa versão igual ou menor que a instalada, e baixa os três arquivos.
    Cada arquivo: pedido ao endereço público sem seguir redirecionamento; o
@@ -59,7 +60,8 @@ chamar o filtro `update_plugins_github.com` para este plugin.
    automática do site (antes disso, nada é automático); depois vale a
    escolha de quem administra (link "Desativar atualizações automáticas" na
    tela Plugins), e o Rastro nunca a desfaz. Mesmo ligada, a atualização
-   automática só instala versão publicada há 48 h ou mais: janela para tirar
+   automática só instala versão publicada há 48 h ou mais (conta a data mais
+   nova entre a publicação e os arquivos): janela para tirar
    do ar uma versão ruim antes que os sites a recebam sozinhos. O botão
    "Atualizar agora" não espera. Para desligar de vez, no `wp-config.php`:
 
@@ -76,6 +78,7 @@ chamar o filtro `update_plugins_github.com` para este plugin.
 |---|---|
 | Arquivo trocado no caminho ou no armazenamento | SHA-256 do `.sha256`, `digest` da API e tamanho |
 | Conta do repositório comprometida (versão falsa publicada) | assinatura Ed25519: a chave privada fica só na máquina de quem publica, fora do repositório e de pasta sincronizada, com senha |
+| Oferta guardada e plugin desativado | o endereço marcado não é http: o WordPress não baixa nada |
 | Chave privada vazada | atualização automática espera 48 h: dá tempo de apagar a versão e trocar a chave (docs/RELEASE.md, seção 3) |
 | Assinatura de uma versão reaproveitada em outra | a mensagem assinada leva a tag e o nome do arquivo |
 | Volta para versão antiga | só versão maior que a instalada; tags e versões publicadas imutáveis no repositório |
