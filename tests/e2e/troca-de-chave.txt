@@ -1,0 +1,3 @@
+# Tags assinadas por uma chave que a versão anterior não conhece.
+# Na release, o teste "anterior para a nova" exige a recusa e a anterior intacta.
+v1.2.1

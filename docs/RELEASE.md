@@ -59,6 +59,14 @@ uma versão não serve para outra.
   na perdida recusam essa versão: ela vai uma vez à mão para cada site.
   Foi o caso da 1.2.0 (chave 1 perdida com o computador, chave 2 criada em
   2026-12-04).
+- Chave noutro PC: gerar outra com `RASTRO_CHAVE_ASSINATURA` apontando para
+  um arquivo novo em `~/.rastro` (nunca sobrescrever nem apagar a antiga),
+  pôr a pública ao lado da atual em `chaves.php` e publicar assinando com a
+  nova. Quem confere é a versão instalada: sites que só confiam na anterior
+  recusam e recebem o zip à mão uma vez. Foi o caso da 1.2.1 (chave 3,
+  2026-12-23, `~/.rastro/chave-assinatura-3-ed25519.pem`; a chave 2 segue
+  no outro PC e na lista). Liste a tag em `tests/e2e/troca-de-chave.txt`:
+  na release, o teste "anterior para a nova" passa a exigir a recusa.
 
 ## 4. Como publicar
 
