@@ -11,7 +11,7 @@
  * - `update_plugins_github.com` (cabeçalho `Update URI`): lê a última versão
  *   publicada (cache de 6 h; erro, 30 min), sem token e sem dado do site, e
  *   oferece a versão quando ela traz os três arquivos esperados.
- * - `upgrader_pre_download`: só para o pacote marcado com `#rastro-assinado`.
+ * - `upgrader_pre_download`: só para o pacote marcado com `rastro-assinado:`.
  *   Lê a versão de novo, baixa `.sha256`, `.sig` e o zip sem seguir
  *   redirecionamento (destino conferido: https num host
  *   `*.githubusercontent.com`), confere tamanho, SHA-256 (arquivo `.sha256` e
@@ -51,8 +51,12 @@ const RASTRO_ATUALIZADOR_DOWNLOAD = 'https://github.com/samuelmarmelo/rastro/rel
 /** Página do projeto. */
 const RASTRO_ATUALIZADOR_PAGINA = 'https://github.com/samuelmarmelo/rastro';
 
-/** Marca do pacote que este módulo baixa e confere. */
-const RASTRO_ATUALIZADOR_MARCA = '#rastro-assinado';
+/**
+ * Marca na frente do endereço do pacote. Com ela o endereço não é http: sem
+ * este módulo carregado (plugin desativado), o WordPress não baixa nada, em
+ * vez de instalar sem conferir.
+ */
+const RASTRO_ATUALIZADOR_MARCA = 'rastro-assinado:';
 
 /** Transient de site com a última leitura. */
 const RASTRO_ATUALIZADOR_CACHE = 'rastro_atualizador_release';
@@ -191,6 +195,7 @@ function rastro_atualizador_regra_release( $dados ): array {
 		'sig'    => RASTRO_ATUALIZADOR_LIMITE_TEXTO,
 	);
 	$achados = array();
+	$datas   = array( isset( $dados['published_at'] ) ? $dados['published_at'] : '' );
 	$assets  = isset( $dados['assets'] ) && is_array( $dados['assets'] ) ? $dados['assets'] : array();
 
 	foreach ( $assets as $asset ) {
@@ -224,6 +229,7 @@ function rastro_atualizador_regra_release( $dados ): array {
 			$digest = $m[1];
 		}
 
+		$datas[]           = isset( $asset['created_at'] ) ? $asset['created_at'] : '';
 		$achados[ $papel ] = array(
 			'url'     => $url,
 			'tamanho' => $tamanho,
@@ -235,7 +241,15 @@ function rastro_atualizador_regra_release( $dados ): array {
 		return $erro( 'arquivos' );
 	}
 
-	$data = isset( $dados['published_at'] ) && is_string( $dados['published_at'] ) && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/D', $dados['published_at'] ) ? $dados['published_at'] : '';
+	// A mais nova entre a publicação e os arquivos: trocar um arquivo recomeça a espera.
+	$data = '';
+	foreach ( $datas as $valor ) {
+		if ( ! is_string( $valor ) || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/D', $valor ) ) {
+			$data = '';
+			break;
+		}
+		$data = max( $data, $valor );
+	}
 
 	return array(
 		'ok'     => true,
@@ -740,7 +754,7 @@ function rastro_atualizador_oferta( $update, $dados_plugin = array(), $arquivo =
 		'slug'         => RASTRO_ATUALIZADOR_SLUG,
 		'version'      => $release['versao'],
 		'url'          => RASTRO_ATUALIZADOR_PAGINA,
-		'package'      => $release['zip']['url'] . RASTRO_ATUALIZADOR_MARCA,
+		'package'      => RASTRO_ATUALIZADOR_MARCA . $release['zip']['url'],
 		'requires'     => '6.3',
 		'requires_php' => '7.4',
 		'tested'       => '',
@@ -761,19 +775,19 @@ function rastro_atualizador_oferta( $update, $dados_plugin = array(), $arquivo =
  * @return mixed Caminho do zip conferido, WP_Error ou $reply.
  */
 function rastro_atualizador_pre_download( $reply, $package, $upgrader = null, $hook_extra = array() ) {
-	if ( false !== $reply || ! is_string( $package ) || RASTRO_ATUALIZADOR_MARCA !== substr( $package, -strlen( RASTRO_ATUALIZADOR_MARCA ) ) ) {
+	// Download novo, de qualquer pacote: nenhuma conferência anterior vale para ele.
+	rastro_atualizador_esperada( '' );
+
+	if ( false !== $reply || ! is_string( $package ) || 0 !== strpos( $package, RASTRO_ATUALIZADOR_MARCA ) ) {
 		return $reply;
 	}
-
-	// Download novo: nenhuma conferência anterior vale para ele.
-	rastro_atualizador_esperada( '' );
 
 	try {
 		if ( ! rastro_atualizador_sodium() ) {
 			return rastro_atualizador_erro( 'sodium' );
 		}
 		$release = rastro_atualizador_release( true );
-		if ( empty( $release['ok'] ) || $release['zip']['url'] . RASTRO_ATUALIZADOR_MARCA !== $package ) {
+		if ( empty( $release['ok'] ) || RASTRO_ATUALIZADOR_MARCA . $release['zip']['url'] !== $package ) {
 			return rastro_atualizador_erro( 'versao' );
 		}
 		if ( defined( 'RASTRO_VERSAO' ) && ! version_compare( $release['versao'], RASTRO_VERSAO, '>' ) ) {
@@ -839,7 +853,8 @@ function rastro_atualizador_auto( $atualizar, $item = null ) {
 	}
 
 	$release = rastro_atualizador_release();
-	if ( empty( $release['ok'] ) || ! rastro_atualizador_regra_espera( isset( $release['data'] ) ? $release['data'] : '', time(), RASTRO_ATUALIZADOR_ESPERA_AUTO ) ) {
+	// Só a versão que o WordPress vai instalar: a data de outra não vale para ela.
+	if ( empty( $release['ok'] ) || ! isset( $item->new_version ) || $item->new_version !== $release['versao'] || ! rastro_atualizador_regra_espera( isset( $release['data'] ) ? $release['data'] : '', time(), RASTRO_ATUALIZADOR_ESPERA_AUTO ) ) {
 		return false;
 	}
 
