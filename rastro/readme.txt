@@ -4,7 +4,7 @@ Tags: lgpd, cookie consent, woocommerce, utm, analytics
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,10 @@ Rastro connects to the services below only when you paste the matching ID or key
 Domain verification tags (Google, Meta, Pinterest) and the verification file only print the value you paste; they do not connect anywhere.
 
 == Changelog ==
+
+= 1.2.1 =
+* Security: with the plugin inactive, WordPress no longer installs an already offered update without checking its signature.
+* Automatic updates also count the 48 hours from the date of the files.
 
 = 1.2.0 =
 * Detailed orders report, one order per row, in Excel and CSV (Reports tab, "Pedidos detalhados").
