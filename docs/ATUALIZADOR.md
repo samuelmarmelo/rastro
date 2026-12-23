@@ -3,7 +3,8 @@
 Contrato de `rastro/atualizacao/atualizador.php` e
 `rastro/atualizacao/chaves.php`. Formato das versões: `docs/RELEASE.md`.
 Testes: `tests/validate-atualizador-contract.js` e
-`tests/php/atualizador.test.php`.
+`tests/php/atualizador.test.php`. Num WordPress real, contra a versão pública:
+`.github/workflows/atualizacao.yml`, a cada PR do atualizador e a cada release.
 
 ## 1. Quando age
 
