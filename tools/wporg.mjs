@@ -64,7 +64,7 @@ export function semUpdateUri(php) {
 }
 
 /** Restos do atualizador próprio que não podem ficar no pacote. */
-export const RESTOS = [/Update URI:/, /api\.github\.com/, /githubusercontent\.com/, /update_plugins_github\.com/, /upgrader_pre_download/, /#rastro-assinado/];
+export const RESTOS = [/Update URI:/, /api\.github\.com/, /githubusercontent\.com/, /update_plugins_github\.com/, /upgrader_pre_download/, /rastro-assinado/];
 
 /** Problemas do pacote montado (lista vazia = pronto). */
 export function conferir(arquivos) {
