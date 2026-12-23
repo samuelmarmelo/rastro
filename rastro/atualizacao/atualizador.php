@@ -778,7 +778,8 @@ function rastro_atualizador_pre_download( $reply, $package, $upgrader = null, $h
 	// Download novo, de qualquer pacote: nenhuma conferência anterior vale para ele.
 	rastro_atualizador_esperada( '' );
 
-	if ( false !== $reply || ! is_string( $package ) || 0 !== strpos( $package, RASTRO_ATUALIZADOR_MARCA ) ) {
+	// Sem os dois-pontos: a oferta guardada por versão antiga (`...zip#rastro-assinado`) é recusada abaixo, nunca baixada pelo WordPress.
+	if ( false !== $reply || ! is_string( $package ) || false === strpos( $package, 'rastro-assinado' ) ) {
 		return $reply;
 	}
 
