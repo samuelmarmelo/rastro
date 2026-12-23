@@ -18,6 +18,10 @@ Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
 - Arquivos do pacote idênticos aos do repositório, também quando a versão é
   montada no Windows.
+- Chave de assinatura nova (chave 3, 2026-12-23), ao lado da chave 2. Esta
+  versão sai assinada pela chave 3: sites com 1.2.0 ou anterior não a aceitam
+  sozinhos. Instale esta versão uma vez à mão (Plugins, Adicionar novo, Enviar
+  plugin); as seguintes chegam sozinhas.
 
 ## [1.2.0] - 2026-12-04
 

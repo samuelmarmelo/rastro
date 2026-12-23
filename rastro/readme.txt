@@ -90,6 +90,7 @@ Domain verification tags (Google, Meta, Pinterest) and the verification file onl
 = 1.2.1 =
 * Security: with the plugin inactive, WordPress no longer installs an already offered update without checking its signature.
 * Automatic updates also count the 48 hours from the date of the files.
+* New update signing key (key 3). Sites on 1.2.0 or older install this version once by hand (Plugins, Add New, Upload Plugin); later versions update on their own.
 
 = 1.2.0 =
 * Detailed orders report, one order per row, in Excel and CSV (Reports tab, "Pedidos detalhados").

@@ -23,8 +23,10 @@ if ( ! function_exists( 'rastro_atualizador_chaves' ) ) {
 	 */
 	function rastro_atualizador_chaves(): array {
 		return array(
-			// Chave 2, criada em 2026-12-04. A chave 1 (2026-11-16) saiu da
-			// lista: ficava num computador que não existe mais.
+			// Chave 3, criada em 2026-12-23 no PC que publica agora.
+			'13a48d94a33b2a90040cb5e228b712df0d87cc768fd7bf5a1acb6ace60b0891e',
+			// Chave 2, criada em 2026-12-04, guardada noutro PC. A chave 1
+			// (2026-11-16) saiu da lista e não volta.
 			'b0d79930661b464f4c0629a7220d4b49509112ac67cca2c73fd5b8450cc41dd9',
 		);
 	}
