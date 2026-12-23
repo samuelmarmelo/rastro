@@ -84,6 +84,8 @@ function rastro_atualizador_chaves() {
     'Stable tag',
     "'tests', 'run.js'",
     '`--prefix=${SLUG}/`',
+    "'core.autocrlf=false'",
+    'já existe versão maior que',
     'LIMITE = 5 * 1024 * 1024',
     'chavesConfiaveis(',
     'draft: true',

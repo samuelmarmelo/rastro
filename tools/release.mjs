@@ -126,7 +126,7 @@ async function principal() {
 
   // 1. Árvore.
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
-  if (!SECO && branch !== 'main') falhar(`release só sai da main (agora: ${branch})`);
+  if (branch !== 'main') falhar(`release só sai da main (agora: ${branch})`);
   if (git(['status', '--porcelain'])) falhar('há mudanças locais; commite ou guarde antes');
   const busca = spawnSync('git', ['fetch', '-q', 'origin', '--tags'], { cwd: raiz, encoding: 'utf8', env: ambienteLimpo() });
   if (busca.status !== 0 && !SECO) falhar('git fetch falhou: sem rede não há release');
@@ -153,6 +153,10 @@ async function principal() {
   const remota = spawnSync('git', ['ls-remote', '--tags', 'origin', `refs/tags/${tag}`], { cwd: raiz, encoding: 'utf8', env: ambienteLimpo() });
   if ((remota.stdout || '').trim()) falhar(`a tag ${tag} já existe no repositório: suba a versão`);
 
+  const numero = (v) => v.replace(/^v/, '').split('.').reduce((soma, parte) => soma * 10000 + Number(parte), 0);
+  const maior = git(['tag', '--list', 'v*']).split('\n').filter((t) => versaoValida(t.slice(1)) && numero(t) > numero(tag));
+  if (maior.length) falhar(`já existe versão maior que ${tag}: ${maior.join(', ')}`);
+
   // 3. Suíte.
   const suite = spawnSync(process.execPath, [join(raiz, 'tests', 'run.js')], { cwd: raiz, encoding: 'utf8', env: ambienteLimpo() });
   process.stdout.write(suite.stdout || '');
@@ -174,7 +178,8 @@ async function principal() {
   const pasta = mkdtempSync(join(tmpdir(), 'rastro-release-'));
   const nomeZip = `${SLUG}-${tag}.zip`;
   const caminhoZip = join(pasta, nomeZip);
-  git(['archive', '--format=zip', `--prefix=${SLUG}/`, '-o', caminhoZip, 'HEAD:rastro']);
+  // Na subpasta o .gitattributes da raiz não vale: sem isto o Windows troca LF por CRLF.
+  git(['-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=zip', `--prefix=${SLUG}/`, '-o', caminhoZip, 'HEAD:rastro']);
   const zip = readFileSync(caminhoZip);
   if (zip.length > LIMITE) falhar(`zip com ${zip.length} bytes passa do limite de ${LIMITE}`);
   if (zip.length < 1024) falhar('zip pequeno demais');
